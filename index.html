@@ -71,9 +71,9 @@ button,.btn{min-height:44px;border:0;border-radius:10px;padding:0 16px;font:600 
   <input id="prog_otro" placeholder="Nombre exacto del programa" autocomplete="off" style="display:none;margin-top:8px;font-family:inherit">
   <p class="hint">Debe ser el mismo programa que muestra la ventana de activación.</p>
   <label for="cod" style="margin-top:14px">3. Código del equipo</label>
-  <input id="cod" inputmode="text" autocomplete="off" spellcheck="false" maxlength="19" placeholder="7F3A-91C2-0BDE-4471">
+  <input id="cod" name="codigo-equipo-bonmen" inputmode="text" autocomplete="off" spellcheck="false" maxlength="19" placeholder="7F3A-91C2-0BDE-4471">
   <label for="nota" style="margin-top:14px">Nota <span style="font-weight:400;color:var(--mute)">(opcional)</span></label>
-  <input id="nota" autocomplete="off" placeholder="Recepción 1" style="font-family:inherit">
+  <input id="nota" name="nota-equipo-bonmen" autocomplete="off" data-lpignore="true" data-form-type="other" placeholder="Recepción 1" style="font-family:inherit">
   <label for="pw" style="margin-top:14px">4. Tu contraseña</label>
   <input id="pw" type="password" autocomplete="current-password">
   <p class="msg" id="msg" role="alert"></p>
@@ -168,6 +168,22 @@ function pintarProgramas(){
   $("prog_otro").style.display="none"; $("prog_otro").value="";
 }
 $("prog").addEventListener("change",()=>{ const o=$("prog").value==="__otro"; $("prog_otro").style.display=o?"block":"none"; if(o) $("prog_otro").focus(); });
+function llaveValida(t){ const p=String(t).trim().split("."); return p.length===4&&p[0]==="BMA1"&&p.every(x=>x.length>0); }
+function guardarLlave(){
+  const t=$("llave").value.trim();
+  if(!$("recordar").checked){ $("guardada").style.display="none"; return; }
+  if(llaveValida(t)){
+    if(escribir(K_LLAVE,t)){ $("guardada").textContent="✓ Llave guardada en este celular"; $("guardada").style.color=""; }
+    else { $("guardada").textContent="No se pudo guardar en este navegador: tendrás que pegarla cada vez."; $("guardada").style.color="var(--bad)"; }
+    $("guardada").style.display="block";
+  } else if(t){
+    $("guardada").textContent="La llave está incompleta: debe empezar con BMA1. y pegarse completa.";
+    $("guardada").style.color="var(--bad)"; $("guardada").style.display="block";
+  } else { $("guardada").style.display="none"; }
+}
+$("llave").addEventListener("input",guardarLlave);
+$("llave").addEventListener("change",guardarLlave);
+$("recordar").addEventListener("change",()=>{ if(!$("recordar").checked) escribir(K_LLAVE,null); guardarLlave(); });
 $("cod").addEventListener("input",e=>{
   const c=normCodigo(e.target.value).slice(0,16);
   e.target.value=c.match(/.{1,4}/g)?.join("-")||"";
