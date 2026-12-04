@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Activador Bonmen Systems</title>
+<meta name="theme-color" content="#5b1520">
+<meta name="description" content="Genera claves de activación de los programas de Bonmen Systems.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Activador">
+<style>
+/* VOICE: herramienta de bolsillo, sobria y segura.
+   IDEA: una llave de seguridad: un solo carril, de arriba a abajo.
+   PICTURE: la clave generada, grande, en su propia tarjeta oscura.
+   COLOUR and TYPE: vino profundo + dorado; letra del sistema (funciona sin internet).
+   LAYOUT: una columna de 560px; en celular ocupa todo el ancho. */
+:root{color-scheme:light dark;--bg:light-dark(#f7f3ee,#16090c);--card:light-dark(#ffffff,#24121a);--ink:light-dark(#1f1416,#f3e9e4);--mute:light-dark(#6b5a5d,#b9a6a8);--vino:#5b1520;--oro:#b89b72;--line:light-dark(#e4d9d2,#3a2229);--bad:light-dark(#b00020,#ff8a95);--ok:light-dark(#1f6b3a,#7fd6a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--vino);color:#fff;padding:22px max(5vw,16px) 20px}
+header .in{max-width:560px;margin:auto;display:flex;gap:14px;align-items:center}
+h1{margin:0;font-size:26px;line-height:1.1}
+header p{margin:4px 0 0;color:#ecd9c4;font-size:14px}
+</style>
+<header><div class="in">
+<img src="icono-192.png" alt="" width="46" height="46" style="flex:none;border-radius:50%">
+<div><h1>Activador</h1><p>Programas de Bonmen Systems</p></div>
+</div></header>
+
+<style>
+main{max-width:560px;margin:auto;padding:20px max(4vw,14px) 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+label{display:block;font-weight:600;margin:0 0 6px}
+.hint{color:var(--mute);font-size:14px;margin:4px 0 0}
+select{width:100%;min-height:48px;font:16px system-ui,Roboto,sans-serif;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+select:focus{outline:3px solid var(--oro);outline-offset:2px}
+input,textarea{width:100%;font:16px ui-monospace,"Roboto Mono",Consolas,monospace;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:92px;resize:vertical;word-break:break-all}
+input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
+#cod{font-size:22px;letter-spacing:.08em;text-align:center;text-transform:uppercase}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+button,.btn{min-height:44px;border:0;border-radius:10px;padding:0 16px;font:600 16px system-ui,Roboto,sans-serif;cursor:pointer;background:var(--line);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+.main{background:var(--vino);color:#fff;width:100%;justify-content:center;font-size:17px;margin-top:4px}
+.main[disabled]{opacity:.6;cursor:wait}
+.chk{display:flex;gap:8px;align-items:center;font-weight:400;font-size:14px;color:var(--mute);margin:10px 0 0}
+.chk input{width:20px;height:20px}
+.msg{min-height:1.5em;margin:10px 0 0;font-weight:600;color:var(--bad)}
+.saved{display:none;color:var(--ok);font-size:14px;font-weight:600}
+</style>
+<main>
+<section class="card" id="sec-llave">
+  <label for="llave">1. Tu llave cifrada</label>
+  <textarea id="llave" placeholder="BMA1.…" autocomplete="off" spellcheck="false"></textarea>
+  <p class="hint">Pégala una sola vez: es el texto que te dio configurar_activador.bat. Sin tu contraseña no sirve.</p>
+  <label class="chk"><input type="checkbox" id="recordar" checked> Recordarla en este celular</label>
+  <p class="saved" id="guardada">✓ Llave guardada en este celular</p>
+</section>
+
+<section class="card">
+  <label for="prog">2. Programa</label>
+  <select id="prog"></select>
+  <input id="prog_otro" placeholder="Nombre exacto del programa" autocomplete="off" style="display:none;margin-top:8px;font-family:inherit">
+  <p class="hint">Debe ser el mismo programa que muestra la ventana de activación.</p>
+  <label for="cod" style="margin-top:14px">3. Código del equipo</label>
+  <input id="cod" inputmode="text" autocomplete="off" spellcheck="false" maxlength="19" placeholder="7F3A-91C2-0BDE-4471">
+  <label for="nota" style="margin-top:14px">Nota <span style="font-weight:400;color:var(--mute)">(opcional)</span></label>
+  <input id="nota" autocomplete="off" placeholder="Recepción 1" style="font-family:inherit">
+  <label for="pw" style="margin-top:14px">4. Tu contraseña</label>
+  <input id="pw" type="password" autocomplete="current-password">
+  <p class="msg" id="msg" role="alert"></p>
+  <button class="main" id="gen">Generar clave de activación</button>
+</section>
+
+<style>
+.res{display:none;background:var(--vino);color:#fff;border-radius:14px;padding:18px;margin-bottom:16px}
+.res h2{margin:0 0 4px;font-size:18px}
+.res .para{color:#ecd9c4;font-size:14px;margin:0 0 12px}
+.clave{font:600 17px/1.6 ui-monospace,"Roboto Mono",Consolas,monospace;background:rgba(0,0,0,.25);border-radius:10px;padding:14px;word-break:break-all;user-select:all}
+.res .row button,.res .row a{background:var(--oro);color:#2a0d12}
+.res .row a{background:#fff}
+</style>
+<section class="res" id="res" aria-live="polite">
+  <h2>Clave lista</h2>
+  <p class="para" id="para"></p>
+  <div class="clave" id="clave"></div>
+  <div class="row">
+    <button id="copiar">Copiar clave</button>
+    <a class="btn" id="wa" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+  </div>
+</section>
+
+<style>
+.hist h2{font-size:16px;margin:0 0 8px}
+.hist ul{list-style:none;margin:0;padding:0}
+.hist li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.hist li span:first-child{font-family:ui-monospace,"Roboto Mono",Consolas,monospace;white-space:nowrap}
+.hist .vacio{color:var(--mute);font-size:14px}
+footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
+</style>
+<section class="card hist">
+  <h2>Activaciones desde este celular</h2>
+  <ul id="lista"></ul>
+  <div class="row"><button id="olvidar">Borrar llave de este celular</button></div>
+</section>
+</main>
+<footer>Todo se calcula en tu celular; nada se envía a ningún servidor. Funciona sin internet.<br>© 2026 Bonmen Systems · Lic. Julio Bonilla Mendoza</footer>
+
+<script>
+{
+// Programas con activación Bonmen. Para agregar uno nuevo basta con su nombre exacto (PRODUCTO).
+const PROGRAMAS = ["Sistema Recibos"];
+const ITER = 600000;
+const AAD = new TextEncoder().encode("BONMEN-ACTIVADOR-v1");
+function b64urlDec(t){ t=t.replace(/-/g,"+").replace(/_/g,"/"); while(t.length%4) t+="="; const bin=atob(t); const u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return u; }
+function base32(bytes){ const A="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"; let bits=0,val=0,out=""; for(const b of bytes){ val=((val<<8)|b)&0xffff; bits+=8; while(bits>=5){ out+=A[(val>>>(bits-5))&31]; bits-=5; } } if(bits>0) out+=A[(val<<(5-bits))&31]; return out; }
+function normCodigo(t){ return String(t).toUpperCase().replace(/[^0-9A-Z]/g,""); }
+function formatoClave(sig){ return base32(new Uint8Array(sig)).match(/.{1,8}/g).join("-"); }
+async function generarClave(paquete, contrasena, codigo, programa){
+  if(!globalThis.crypto||!crypto.subtle) throw new Error("Este navegador no permite cifrado. Ábrelo en Chrome o Safari.");
+  const s=crypto.subtle;
+  const partes=String(paquete).trim().split(".");
+  if(partes.length!==4||partes[0]!=="BMA1") throw new Error("La llave cifrada no es válida. Vuelve a pegarla completa.");
+  const c=normCodigo(codigo);
+  if(!/^[0-9A-F]{16}$/.test(c)) throw new Error("El código del equipo no es válido (16 caracteres, ej. 7F3A-91C2-0BDE-4471).");
+  const base=await s.importKey("raw",new TextEncoder().encode(contrasena),"PBKDF2",false,["deriveKey"]);
+  const k=await s.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:b64urlDec(partes[1]),iterations:ITER},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+  let der;
+  try{ der=await s.decrypt({name:"AES-GCM",iv:b64urlDec(partes[2]),additionalData:AAD},k,b64urlDec(partes[3])); }
+  catch(e){ throw new Error("Contraseña incorrecta."); }
+  let priv;
+  try{ priv=await s.importKey("pkcs8",der,{name:"Ed25519"},false,["sign"]); }
+  catch(e){ throw new Error("Este navegador no puede firmar. Actualiza Chrome o Safari."); }
+  return formatoClave(await s.sign({name:"Ed25519"},priv,new TextEncoder().encode("BONMEN-ACT|"+programa+"|"+c)));
+}
+
+const $=id=>document.getElementById(id);
+const K_LLAVE="bonmen_activador_llave", K_HIST="bonmen_activador_hist", K_PROG="bonmen_activador_prog";
+const leer=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const escribir=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch(e){return false}};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function hist(){ try{return JSON.parse(leer(K_HIST)||"[]")}catch(e){return []} }
+function pintarHist(){
+  const h=hist();
+  $("lista").innerHTML=h.length?h.slice(0,30).map(x=>`<li><span>${esc(x.c)}<br><small>${esc(x.p||"Sistema Recibos")}</small></span><span>${esc(x.n||"—")}</span><span>${esc(x.f)}</span></li>`).join(""):'<li class="vacio">Aún no hay activaciones.</li>';
+}
+function estadoLlave(){
+  const g=leer(K_LLAVE);
+  if(g&&!$("llave").value) $("llave").value=g;
+  $("guardada").style.display=g?"block":"none";
+}
+
+function programa(){ return $("prog").value==="__otro" ? $("prog_otro").value.trim() : $("prog").value; }
+function pintarProgramas(){
+  const ult=leer(K_PROG)||PROGRAMAS[0];
+  const lista=PROGRAMAS.includes(ult)?PROGRAMAS:PROGRAMAS.concat([ult]);
+  $("prog").innerHTML=lista.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join("")+'<option value="__otro">Otro programa…</option>';
+  $("prog").value=ult;
+  $("prog_otro").style.display="none"; $("prog_otro").value="";
+}
+$("prog").addEventListener("change",()=>{ const o=$("prog").value==="__otro"; $("prog_otro").style.display=o?"block":"none"; if(o) $("prog_otro").focus(); });
+$("cod").addEventListener("input",e=>{
+  const c=normCodigo(e.target.value).slice(0,16);
+  e.target.value=c.match(/.{1,4}/g)?.join("-")||"";
+});
+$("gen").addEventListener("click",async()=>{
+  const msg=$("msg"); msg.textContent="";
+  const llave=$("llave").value.trim(), pw=$("pw").value;
+  if(!llave){msg.textContent="Pega tu llave cifrada (paso 1).";return}
+  if(!pw){msg.textContent="Escribe tu contraseña.";return}
+  const prog=programa();
+  if(!prog){msg.textContent="Escribe el nombre del programa.";return}
+  const b=$("gen"); b.disabled=true; b.textContent="Generando…";
+  try{
+    const clave=await generarClave(llave,pw,$("cod").value,prog);
+    escribir(K_PROG,prog);
+    if($("recordar").checked) escribir(K_LLAVE,llave);
+    const cod=$("cod").value, nota=$("nota").value.trim();
+    const d=new Date(), f=`${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}/${d.getFullYear()}`;
+    const h=hist(); h.unshift({c:cod,n:nota,f,p:prog}); escribir(K_HIST,JSON.stringify(h.slice(0,100)));
+    $("clave").textContent=clave;
+    $("para").textContent=prog+" · equipo "+cod+(nota?" · "+nota:"")+". Pégala en el programa y da Activar.";
+    $("wa").href="https://wa.me/?text="+encodeURIComponent("Clave de activación de "+prog+" para el equipo "+cod+":\n\n"+clave);
+    pintarProgramas();
+    $("res").style.display="block"; $("pw").value="";
+    $("res").scrollIntoView({behavior:"smooth",block:"start"});
+    pintarHist(); estadoLlave();
+  }catch(e){ msg.textContent=e.message||"No se pudo generar la clave."; }
+  finally{ b.disabled=false; b.textContent="Generar clave de activación"; }
+});
+$("copiar").addEventListener("click",async()=>{
+  try{ await navigator.clipboard.writeText($("clave").textContent); $("copiar").textContent="¡Copiada!"; }
+  catch(e){ const r=document.createRange(); r.selectNodeContents($("clave")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); $("copiar").textContent="Seleccionada: copia con el menú"; }
+  setTimeout(()=>$("copiar").textContent="Copiar clave",2500);
+});
+$("olvidar").addEventListener("click",()=>{ escribir(K_LLAVE,null); $("llave").value=""; estadoLlave(); $("msg").textContent=""; });
+pintarProgramas(); estadoLlave(); pintarHist();
+if("serviceWorker" in navigator){ addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{})); }
+}
+</script>
+</body>
+</html>
