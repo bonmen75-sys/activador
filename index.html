@@ -47,6 +47,7 @@ input,textarea{width:100%;font:16px ui-monospace,"Roboto Mono",Consolas,monospac
 textarea{min-height:92px;resize:vertical;word-break:break-all}
 input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
 #cod{font-size:22px;letter-spacing:.08em;text-align:center;text-transform:uppercase}
+#cod::placeholder{text-transform:none;letter-spacing:0;font-size:16px;font-family:system-ui,sans-serif}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
 button,.btn{min-height:44px;border:0;border-radius:10px;padding:0 16px;font:600 16px system-ui,Roboto,sans-serif;cursor:pointer;background:var(--line);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
 .main{background:var(--vino);color:#fff;width:100%;justify-content:center;font-size:17px;margin-top:4px}
@@ -68,7 +69,11 @@ button,.btn{min-height:44px;border:0;border-radius:10px;padding:0 16px;font:600 
 <section class="card">
   <label for="prog">2. Programa</label>
   <select id="prog"></select>
-  <input id="prog_otro" placeholder="Nombre exacto del programa" autocomplete="off" style="display:none;margin-top:8px;font-family:inherit">
+  <div id="otro_fila" class="row" style="display:none;flex-wrap:nowrap">
+    <input id="prog_otro" name="programa-bonmen" placeholder="Nombre exacto del programa" autocomplete="off" style="font-family:inherit;flex:1">
+    <button id="prog_agregar" type="button">Agregar</button>
+  </div>
+  <button id="prog_quitar" type="button" style="display:none;margin-top:8px">Quitar de la lista</button>
   <p class="hint">Debe ser el mismo programa que muestra la ventana de activación.</p>
   <label for="cod" style="margin-top:14px">3. Código del equipo</label>
   <input id="cod" name="codigo-equipo-bonmen" inputmode="text" autocomplete="off" spellcheck="false" maxlength="19" placeholder="Escribe el código de la PC">
@@ -143,7 +148,8 @@ async function generarClave(paquete, contrasena, codigo, programa){
 }
 
 const $=id=>document.getElementById(id);
-const K_LLAVE="bonmen_activador_llave", K_HIST="bonmen_activador_hist", K_PROG="bonmen_activador_prog";
+const K_LLAVE="bonmen_activador_llave", K_HIST="bonmen_activador_hist", K_PROG="bonmen_activador_prog", K_PROGS="bonmen_activador_programas";
+function propios(){ try{ const v=JSON.parse(leer(K_PROGS)||"[]"); return Array.isArray(v)?v:[]; }catch(e){ return []; } }
 const leer=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const escribir=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch(e){return false}};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -160,14 +166,30 @@ function estadoLlave(){
 }
 
 function programa(){ return $("prog").value==="__otro" ? $("prog_otro").value.trim() : $("prog").value; }
-function pintarProgramas(){
-  const ult=leer(K_PROG)||PROGRAMAS[0];
-  const lista=PROGRAMAS.includes(ult)?PROGRAMAS:PROGRAMAS.concat([ult]);
-  $("prog").innerHTML=lista.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join("")+'<option value="__otro">Otro programa…</option>';
-  $("prog").value=ult;
-  $("prog_otro").style.display="none"; $("prog_otro").value="";
+function agregarPrograma(nombre){
+  nombre=String(nombre||"").trim().replace(/\s+/g," ");
+  if(!nombre) return false;
+  const l=propios();
+  if(!PROGRAMAS.includes(nombre)&&!l.includes(nombre)){ l.push(nombre); escribir(K_PROGS,JSON.stringify(l)); }
+  escribir(K_PROG,nombre); return true;
 }
-$("prog").addEventListener("change",()=>{ const o=$("prog").value==="__otro"; $("prog_otro").style.display=o?"block":"none"; if(o) $("prog_otro").focus(); });
+function pintarProgramas(){
+  const lista=[...new Set(PROGRAMAS.concat(propios()))];
+  let ult=leer(K_PROG)||PROGRAMAS[0]; if(!lista.includes(ult)) ult=PROGRAMAS[0];
+  $("prog").innerHTML=lista.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join("")+'<option value="__otro">+ Agregar otro programa…</option>';
+  $("prog").value=ult;
+  $("otro_fila").style.display="none"; $("prog_otro").value="";
+  $("prog_quitar").style.display=propios().includes(ult)?"inline-flex":"none";
+}
+$("prog").addEventListener("change",()=>{
+  const v=$("prog").value, o=v==="__otro";
+  $("otro_fila").style.display=o?"flex":"none"; if(o) $("prog_otro").focus(); else escribir(K_PROG,v);
+  $("prog_quitar").style.display=(!o&&propios().includes(v))?"inline-flex":"none";
+});
+function agregarDesdeCampo(){ if(agregarPrograma($("prog_otro").value)){ pintarProgramas(); $("msg").textContent=""; } else { $("msg").textContent="Escribe el nombre del programa."; } }
+$("prog_agregar").addEventListener("click",agregarDesdeCampo);
+$("prog_otro").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); agregarDesdeCampo(); } });
+$("prog_quitar").addEventListener("click",()=>{ const v=$("prog").value; escribir(K_PROGS,JSON.stringify(propios().filter(x=>x!==v))); escribir(K_PROG,PROGRAMAS[0]); pintarProgramas(); });
 function llaveValida(t){ const p=String(t).trim().split("."); return p.length===4&&p[0]==="BMA1"&&p.every(x=>x.length>0); }
 function guardarLlave(){
   const t=$("llave").value.trim();
@@ -198,7 +220,7 @@ $("gen").addEventListener("click",async()=>{
   const b=$("gen"); b.disabled=true; b.textContent="Generando…";
   try{
     const clave=await generarClave(llave,pw,$("cod").value,prog);
-    escribir(K_PROG,prog);
+    agregarPrograma(prog);
     if($("recordar").checked) escribir(K_LLAVE,llave);
     const cod=$("cod").value, nota=$("nota").value.trim();
     const d=new Date(), f=`${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}/${d.getFullYear()}`;

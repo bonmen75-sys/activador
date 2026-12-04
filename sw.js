@@ -1,6 +1,6 @@
 // Activador Bonmen Systems — guarda la app para que funcione sin internet.
 // © 2026 Bonmen Systems. Cambia VERSION cuando actualices algún archivo.
-const VERSION = "activador-v2";
+const VERSION = "activador-v3";
 const ARCHIVOS = ["./", "index.html", "manifest.webmanifest", "favicon.png", "apple-touch-icon.png",
                   "icono-192.png", "icono-512.png", "icono-maskable-512.png"];
 self.addEventListener("install", e => {
